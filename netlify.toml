@@ -1,0 +1,7 @@
+# Used by Netlify CLI and Git deploys (not by drag-and-drop, which ignores functions).
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

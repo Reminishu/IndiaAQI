@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live air quality across India</title>
+<meta name="description" content="Live AQI for every CPCB-monitored city and monitor in India, with 3-year trends, monitor confidence scores and ease of living.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/dashboard.css">
+</head>
+<body>
+<div id="dash-root">
+<p class="site-status" id="site-status" role="status">Loading live data…</p>
+<div class="lv">
+  <header id="intro">
+    <h1 class="lv-title">Live air quality across India</h1>
+    <p class="lv-lede dash-skeleton" data-draw="lede" data-source="live now">—</p>
+    <p class="lv-meta dash-skeleton" data-draw="updated" data-source="live now">—</p>
+  </header>
+
+  <div class="lv-bar">
+    <div class="lv-toggle" role="group" aria-label="AQI scale">
+      <button type="button" data-scale="india" aria-pressed="true">India AQI (CPCB)</button>
+      <button type="button" data-scale="us" aria-pressed="false">US AQI (EPA)</button>
+    </div>
+    <span class="lv-note">The switch changes the live figures. The 3-year history is on the India scale only.</span>
+  </div>
+
+  <section class="lv-section" id="six">
+    <h2 class="lv-h2">Your six places right now</h2>
+    <p class="lv-note">Live AQI is the latest 24-hour figure from each city's government monitors, averaged across the city. Below it: the 3-year average, whether the air got cleaner or dirtier, and the months that are usually best and worst.</p>
+    <div class="lv-tiles dash-skeleton" data-draw="tiles" data-source="live trends"></div>
+  </section>
+
+  <section class="lv-section" id="now">
+    <h2 class="lv-h2">Right now across India</h2>
+    <div class="lv-kpis">
+      <div class="lv-kpi" id="kpi-reporting" data-embeddable>
+        <div class="lv-kpi-k">Cities reporting live</div>
+        <div class="lv-kpi-v dash-skeleton" data-draw="kpi-reporting" data-source="now">—</div>
+        <div class="lv-kpi-s" data-draw="kpi-reporting-s" data-source="now">—</div>
+      </div>
+      <div class="lv-kpi" id="kpi-bad" data-embeddable>
+        <div class="lv-kpi-k" data-draw="kpi-bad-k">—</div>
+        <div class="lv-kpi-v dash-skeleton" data-draw="kpi-bad" data-source="now">—</div>
+        <div class="lv-kpi-s" data-draw="kpi-bad-s" data-source="now">—</div>
+      </div>
+      <div class="lv-kpi" id="kpi-worst" data-embeddable>
+        <div class="lv-kpi-k">Most polluted city now</div>
+        <div class="lv-kpi-v dash-skeleton" data-draw="kpi-worst" data-source="live">—</div>
+        <div class="lv-kpi-s" data-draw="kpi-worst-s" data-source="live">—</div>
+      </div>
+      <div class="lv-kpi" id="kpi-best" data-embeddable>
+        <div class="lv-kpi-k">Cleanest city now</div>
+        <div class="lv-kpi-v dash-skeleton" data-draw="kpi-best" data-source="live">—</div>
+        <div class="lv-kpi-s" data-draw="kpi-best-s" data-source="live">—</div>
+      </div>
+    </div>
+
+    <div class="lv-grid2">
+      <div class="lv-card" id="map-card" data-embeddable>
+        <h3 class="lv-h3">Every monitored city, placed where it is</h3>
+        <p class="lv-note">Each dot is a city with a live reading, coloured by its AQI category; no borders are drawn. Point at a dot to read it.</p>
+        <ul class="lv-legend" data-draw="map-legend"></ul>
+        <div class="lv-chart dash-skeleton" data-draw="map" data-source="live"></div>
+      </div>
+      <div class="lv-card" id="extremes-card" data-embeddable>
+        <h3 class="lv-h3">Most polluted now</h3>
+        <div class="lv-bars dash-skeleton" data-draw="top-dirty" data-source="live"></div>
+        <h3 class="lv-h3">Cleanest now</h3>
+        <div class="lv-bars dash-skeleton" data-draw="top-clean" data-source="live"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lv-section" id="monitors">
+    <h2 class="lv-h2">Every monitor, and how far to trust it</h2>
+    <p class="lv-lede dash-skeleton" data-draw="mon-note" data-source="monitor_summary">—</p>
+    <p class="lv-note">Each monitor gets a confidence score out of 100 for its current reading: whether it is reporting all its pollutants including the latest hour (35), whether its numbers are internally consistent (20), whether its PM2.5 agrees with other monitors within 30 km (25), and whether the last 24 hours' weather (humidity, rain, wind, heat) makes readings less certain or less representative (20). It is a screening score built for this dashboard, not an official calibration audit.</p>
+    <div class="lv-card" id="mon-card" data-embeddable>
+      <h3 class="lv-h3">Monitors by confidence grade</h3>
+      <ul class="lv-legend">
+        <li><span class="lv-sw" data-grade="High"></span>High (85+)</li>
+        <li><span class="lv-sw" data-grade="Good"></span>Good (70–84)</li>
+        <li><span class="lv-sw" data-grade="Fair"></span>Fair (50–69)</li>
+        <li><span class="lv-sw" data-grade="Low"></span>Low (under 50)</li>
+        <li><span class="lv-sw" data-grade="Not reporting"></span>Not reporting</li>
+      </ul>
+      <div class="lv-chart dash-skeleton" data-draw="mon-map" data-source="stations"></div>
+    </div>
+    <div class="lv-controls">
+      <input class="lv-input" id="mon-q" type="search" placeholder="Search monitor or city" aria-label="Search monitor or city">
+      <select class="dash-select" id="mon-grade" aria-label="Grade">
+        <option value="">All grades</option><option value="High">High</option><option value="Good">Good</option>
+        <option value="Fair">Fair</option><option value="Low">Low</option><option value="Not reporting">Not reporting</option>
+      </select>
+      <select class="dash-select" id="mon-sort" aria-label="Sort">
+        <option value="score-asc">Lowest confidence first</option>
+        <option value="score-desc">Highest confidence first</option>
+        <option value="aqi">Live AQI, worst first</option>
+        <option value="city">City, A–Z</option>
+      </select>
+    </div>
+    <div class="lv-tablewrap">
+      <table class="lv-table xwide" data-source="stations" data-row-key="site_id">
+        <thead>
+          <tr>
+            <th class="l" data-field="station">Monitor</th>
+            <th class="l" data-field="city">City</th>
+            <th class="l" data-field="state">State</th>
+            <th data-field="score">Confidence (of 100)</th>
+            <th class="l" data-field="grade">Grade</th>
+            <th data-field="s_reporting">Reporting (of 35)</th>
+            <th data-field="s_consistency">Consistency (of 20)</th>
+            <th data-field="s_neighbours">Agreement (of 25)</th>
+            <th data-field="s_conditions">Conditions (of 20)</th>
+            <th data-field="india_aqi">India AQI</th>
+            <th data-field="pm25">PM2.5 (µg/m³)</th>
+            <th data-field="neighbour_median_pm25">Nearby PM2.5 (monitors)</th>
+            <th data-field="pollutants_reported">Pollutants</th>
+            <th data-field="humidity_24h">Humidity, 24 h (%)</th>
+            <th data-field="rain_24h_mm">Rain, 24 h (mm)</th>
+            <th data-field="wind_24h_kmh">Wind, 24 h (km/h)</th>
+            <th class="l" data-field="issues">What lowered it</th>
+          </tr>
+        </thead>
+        <tbody data-draw="mon-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lv-section" id="trend">
+    <h2 class="lv-h2">Is the air getting cleaner or dirtier?</h2>
+    <p class="lv-lede dash-skeleton" data-draw="trend-note" data-source="trend_summary">—</p>
+    <div class="lv-card" id="trend-card" data-embeddable>
+      <h3 class="lv-h3">How polluted each city is, and which way it is heading</h3>
+      <p class="lv-note">Across: 3-year average India AQI (Dec 2023 – Nov 2026). Up and down: change in the yearly average from the first year (Dec 2023 – Nov 2024) to the latest (Dec 2025 – Nov 2026). The shaded band is within ±10%, counted as steady. Cities with less than three years of data are left out.</p>
+      <ul class="lv-legend">
+        <li><span class="lv-sw" data-trend="Improving"></span>Cleaner by 10% or more</li>
+        <li><span class="lv-sw" data-trend="Steady"></span>Steady</li>
+        <li><span class="lv-sw" data-trend="Worsening"></span>Dirtier by 10% or more</li>
+      </ul>
+      <div class="lv-chart dash-skeleton" data-draw="trend-scatter" data-source="trends"></div>
+    </div>
+    <div class="lv-card" id="history-card" data-embeddable>
+      <h3 class="lv-h3">Monthly India AQI, Dec 2023 – Nov 2026</h3>
+      <div class="lv-picker">
+        <input class="lv-input" id="hist-add" list="lv-city-options" placeholder="Add a city, e.g. Lucknow" aria-label="Add a city to the chart">
+        <datalist id="lv-city-options" data-draw="city-options"></datalist>
+        <button type="button" class="lv-btn" id="hist-add-btn">Add</button>
+        <span class="lv-note">Up to 8 cities. Dotted lines are the India AQI category boundaries.</span>
+      </div>
+      <div class="lv-chips" data-draw="hist-chips"></div>
+      <div class="lv-chart dash-skeleton" data-draw="hist" data-source="history"></div>
+    </div>
+  </section>
+
+  <section class="lv-section" id="life">
+    <h2 class="lv-h2">Air quality and ease of living</h2>
+    <p class="lv-lede dash-skeleton" data-draw="life-note" data-source="air_life">—</p>
+    <div class="lv-card" id="life-card" data-embeddable>
+      <h3 class="lv-h3">Ease of living against clean air</h3>
+      <p class="lv-note">Across: the government's Ease of Living Index 2020 score (quality of life, economic ability, sustainability and a citizen survey; higher is better). Up: cleaner air, as 3-year average India AQI with the axis flipped. The dashed lines are the medians, which split the cities into four groups.</p>
+      <ul class="lv-legend">
+        <li><span class="lv-sw" data-cat="Million+"></span>Million+ city</li>
+        <li><span class="lv-sw" data-cat="Less than million"></span>Under a million people</li>
+      </ul>
+      <div class="lv-chart dash-skeleton" data-draw="life-scatter" data-source="air_life"></div>
+    </div>
+    <h3 class="lv-h3">Best places to live on both counts</h3>
+    <p class="lv-note">Combined score: the average of a city's percentile on ease of living and its percentile on clean air, among these cities (100 is best on both). Ease of Living scores are from 2020, the latest edition the government has published; air figures are 2023–2026.</p>
+    <div class="lv-tablewrap">
+      <table class="lv-table mid" data-source="air_life" data-row-key="eol_city">
+        <thead>
+          <tr>
+            <th data-field="combined_rank">Rank</th>
+            <th class="l" data-field="eol_city">City</th>
+            <th class="l" data-field="category">Size</th>
+            <th data-field="combined_score">Combined score</th>
+            <th data-field="eol_score">Ease of Living 2020</th>
+            <th data-field="quality_of_life">Quality of life pillar</th>
+            <th data-field="avg_india_aqi">3-yr avg India AQI</th>
+            <th class="l" data-field="trend">Air trend</th>
+            <th data-field="live_india_aqi">Live India AQI</th>
+          </tr>
+        </thead>
+        <tbody data-draw="life-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lv-section" id="all">
+    <h2 class="lv-h2">All monitored cities</h2>
+    <div class="lv-controls">
+      <input class="lv-input" id="all-q" type="search" placeholder="Search city" aria-label="Search city">
+      <select class="dash-select" id="all-state" data-draw="state-options" aria-label="State"></select>
+      <select class="dash-select" id="all-sort" aria-label="Sort">
+        <option value="live-desc">Live AQI, worst first</option>
+        <option value="live-asc">Live AQI, cleanest first</option>
+        <option value="avg-desc">3-yr average, worst first</option>
+        <option value="change-asc">Most improved first</option>
+        <option value="name">City, A–Z</option>
+      </select>
+    </div>
+    <div class="lv-tablewrap">
+      <table class="lv-table wide" data-source="live" data-row-key="city,state">
+        <thead>
+          <tr>
+            <th class="l" data-field="city">City</th>
+            <th class="l" data-field="state">State</th>
+            <th data-field="india_aqi">Live India AQI</th>
+            <th class="l" data-field="india_category">India category</th>
+            <th data-field="us_aqi">Live US AQI</th>
+            <th class="l" data-field="us_category">US category</th>
+            <th class="l" data-field="predominant">Main pollutant</th>
+            <th data-field="pm25">PM2.5 (µg/m³, 24 h)</th>
+            <th data-field="stations_live">Monitors reporting</th>
+            <th data-field="monitor_score">Monitor confidence</th>
+            <th data-source="trends" data-field="avg_india_aqi">3-yr avg India AQI</th>
+            <th data-source="trends" data-field="change_pct">Change, first to latest year (%)</th>
+            <th class="l" data-source="trends" data-field="trend">Trend</th>
+          </tr>
+        </thead>
+        <tbody data-draw="all-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="method">
+    <summary>Where these numbers come from, and what to watch for</summary>
+    <ul>
+      <li><b>Live AQI:</b> the Central Pollution Control Board's live feed of every continuous monitoring station (about 560 stations in about 290 cities). Each station's AQI is CPCB's own, based on the last 24 hours. A city's live AQI is the average of its reporting stations. A station that hasn't reported in 24 hours is left out.</li>
+      <li><b>Live US AQI:</b> India doesn't publish one. The feed gives each pollutant's 24-hour average as an India sub-index, which is turned back into a concentration with the India breakpoints, averaged across the city's stations, and then scored with the US EPA PM2.5 (2024 revision) and PM10 breakpoints. Ozone and NO₂ aren't included, so the US figure can read a little low on high-ozone days.</li>
+      <li><b>How live it is:</b> the dashboard shows the latest copy of the feed that was saved to it; the time above says when CPCB last updated it. CPCB updates the feed hourly.</li>
+      <li><b>Monitor confidence score:</b> built for this dashboard from the live feed and the weather, out of 100. Reporting (35): a 24-hour average for PM2.5 (8), PM10 (7) and each of five other pollutants (2 each), and a value for the latest hour for PM2.5 and PM10 (5 each). Consistency (20): points off when an average sits outside its own 24-hour range, a PM reading stays flat for 24 hours (a possible stuck sensor), PM2.5 exceeds PM10 (physically implausible), a PM reading is zero, or the AQI doesn't match its sub-indices. Agreement (25): its PM2.5 against the median of other reporting monitors within 30 km (12 when there are none to compare). Conditions (20): points off for high humidity (moisture swells particles and fog can bias PM readings), rain, strong wind (local dust), near-still air (readings reflect only the immediate surroundings) and extreme heat, from Open-Meteo's hourly weather for the last 24 hours on a 0.5° grid. A monitor with no AQI in 24 hours isn't scored. CPCB's feed gives every monitor the same update time, so reporting is judged from which values are present. The score can't see a monitor's calibration history or siting, and a monitor that disagrees with its neighbours may be the one that is right.</li>
+      <li><b>3-year history:</b> CPCB's official daily city AQI (its data repository), 1 Dec 2023 to 30 Nov 2026. Monthly values are the mean of daily values, kept when at least 10 days were reported. Yearly averages need at least 240 reported days. The history is on the India scale only: the US scale would need each station's daily readings, which weren't collected for all ~290 cities.</li>
+      <li><b>North Lakhimpur</b> has no government monitor. It is represented by the monitor in Sivasagar, the nearest comparable town in Upper Assam, about 60 km away.</li>
+      <li><b>Ease of living:</b> the Ministry of Housing and Urban Affairs' Ease of Living Index 2020 (released March 2021), which scores 111 cities on quality of life (35%), economic ability (15%), sustainability (20%) and a citizen perception survey (30%). It is the latest edition published, so it can't show a trend over time; its 2018 edition used a different method and isn't comparable. 79 of its cities have a CPCB monitor; the comparison uses those whose monitors cover at least 80% of the three years. Noida and Sivasagar aren't in the index. In the report's Table 4, Jaipur's and Jodhpur's rows carry each other's names; their scores here follow the report's ranking and pillar tables.</li>
+      <li><b>Combined score</b> is this dashboard's own: the average of a city's percentile rank on the Ease of Living score and on clean air (lower 3-year average AQI), among the cities that have both. It weighs the two equally; that is a choice, not an official ranking.</li>
+    </ul>
+  </details>
+</div>
+<footer class="site-foot">
+  Sources: <a href="https://airquality.cpcb.gov.in" rel="noopener noreferrer">CPCB live air quality feed and data repository</a> ·
+  <a href="https://open-meteo.com" rel="noopener noreferrer">Open-Meteo weather</a> ·
+  <a href="https://www.competitiveness.in/wp-content/uploads/2021/03/EoL_Report_Web_Version.pdf" rel="noopener noreferrer">Ease of Living Index 2020</a>.
+  Weather data by Open-Meteo.com (CC BY 4.0).
+</footer>
+</div>
+<script src="assets/d3.min.js"></script>
+<script src="assets/dash-shim.js"></script>
+<script src="assets/dashboard.js"></script>
+</body>
+</html>

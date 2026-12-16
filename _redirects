@@ -1,0 +1,4 @@
+# Keep the server code and build notes from being served as files.
+/netlify/*      /404.html  404!
+/netlify.toml   /404.html  404!
+/README.md      /404.html  404!
