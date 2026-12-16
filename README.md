@@ -1,58 +1,58 @@
 # Live air quality across India — Netlify site
 
-A static dashboard plus one server function (`/api/live`). It shows:
+A static dashboard (`public/`) plus two Netlify functions. It shows:
 
 - live India and US AQI for every city with a government (CPCB) monitor;
 - every monitor with a 0–100 confidence score for its current reading;
 - 3-year monthly trends, Dec 2023 – Nov 2026;
 - ease of living (Ease of Living Index 2020) against clean air.
 
-There are no API keys, logins or build step, and no npm dependencies.
+There are no API keys or logins. There is one small dependency, `@netlify/blobs`, Netlify's own storage library.
 
-## Two ways to deploy
+## How it stays live
 
-**1. Live: Netlify CLI or Git (recommended).** Only these deploys run the server function, and the data then updates every hour by itself. Nothing for you to schedule or redeploy.
+- **`refresh` (scheduled, every 10 minutes):** if the stored figures aren't for the current hour (IST), it fetches CPCB's feed and Open-Meteo's weather, builds everything, and saves it in Netlify Blobs. So the data updates about once an hour, shortly after CPCB publishes, and is retried every 10 minutes when CPCB is late. Weather is reused for 3 hours. This runs on Netlify whether or not anyone is visiting.
+- **`/api/live`:** serves the stored copy instantly. Only on a brand-new site, before the first refresh, does it build once itself.
+- **The page** asks for new data every 10 minutes and when its tab comes back into view. The top line shows which hour's figures are on screen.
 
-- CPCB publishes new figures each hour, usually 5–10 minutes past the hour (IST).
-- The function fetches the feed and Netlify's CDN keeps the result until 12 minutes past the next hour. The first request after that rebuilds it.
-- If CPCB is late, it tries again every 5 minutes until the new hour appears.
-- An open page asks for new data every 10 minutes, and whenever its tab comes back into view. The top line shows which hour's figures are on screen and when the next ones are due.
-- With no visitors nothing is fetched, but the first visitor always gets the current hour.
+CPCB's feed can't be read by a browser on another website, and it is slow from Netlify's US servers. That is why the fetching happens in a background job rather than on each visit.
+
+## Deploy or update
+
+From this folder, in a terminal:
 
 ```
-npm install -g netlify-cli
-netlify login
-cd <this folder>
+npm install
 netlify deploy --prod
 ```
 
-When asked, create a new site. Netlify reads `netlify.toml`: it publishes this folder and deploys `netlify/functions/live`. Alternatively, push the folder to a GitHub repository and import it in Netlify (Add new site → Import an existing project); no build command is needed.
+Use `npm install` the first time, and again after unzipping a new version. If you deployed an earlier version from another folder, link this one to the same site first with `netlify link`. Pushing this folder to GitHub and importing it in Netlify also works; Netlify then installs the dependency itself.
 
-**2. Snapshot only: drag and drop.** Drag this folder, or the zip, onto https://app.netlify.com/drop. Drag-and-drop deploys ignore server functions. The page then shows the saved snapshot in `data/` and says so at the top, and it does not update until you deploy again.
-
-The browser can't read CPCB's feed directly, because CPCB doesn't allow other websites to. That is why live data needs the server function.
+Drag-and-drop deploys don't run functions: the page then shows the saved snapshot in `public/data/` and says so at the top.
 
 ## What's here
 
 | Path | What it is |
 |---|---|
-| `index.html`, `assets/` | The page: d3 v7.9.0 (ISC licence), the dashboard code, and a small runtime shim. |
-| `data/` | City trends, monthly history, Ease of Living scores, and the snapshot of live data used when the function isn't available. |
-| `netlify/functions/live/` | `live.mjs` is the `/api/live` handler. `aqi-core.mjs` fetches the feed and weather and computes everything. |
-| `_headers` | Security headers, including a strict Content-Security-Policy: only this site's own scripts and styles, no inline code, no third-party requests from the browser. |
-| `_redirects` | Keeps the function source and this README from being served as files. |
+| `public/` | Everything visitors download: the page, d3 v7.9.0 (ISC licence), the dashboard code, and data. `_headers` sets a strict Content-Security-Policy. |
+| `netlify/functions/refresh/` | The scheduled refresh. |
+| `netlify/functions/live/` | The `/api/live` endpoint. |
+| `netlify/lib/aqi-core.mjs` | Fetches the feed and weather and computes AQI, US AQI and monitor scores. |
+| `netlify/lib/live-store.mjs` | Reads and writes the stored copy. |
 
-To rebuild the snapshot locally (Node 18 or later):
+To rebuild the fallback snapshot locally (Node 18 or later):
 
 ```
-node netlify/functions/live/aqi-core.mjs data
+node netlify/lib/aqi-core.mjs public/data
 ```
-
-It keeps fetched weather for 3 hours in a file in your system's temporary folder, outside the site.
 
 ## Things to know
 
-- **Usage limits.** Each cache miss makes one request to CPCB and about three to Open-Meteo, covering about 240 locations. Open-Meteo's free tier is for non-commercial use, up to 10,000 location-calls a day. One rebuild an hour keeps usage near 6,000 a day, a little more on hours when CPCB is late. For commercial use, get an Open-Meteo plan, or remove the weather part. Without weather, the conditions part of the score is neutral. Netlify's free plan includes 125,000 function calls a month.
-- **When things fail.** If CPCB is down, `/api/live` answers 502 and the page falls back to the snapshot. If Open-Meteo is down, the scores are built without weather.
+- **Usage limits.**
+  - Each rebuild makes one request to CPCB, plus about three to Open-Meteo every 3 hours, covering about 240 locations. That's about 2,000 Open-Meteo location-calls a day against a free limit of 10,000.
+  - Open-Meteo's free tier is for non-commercial use.
+  - The scheduled function runs 144 times a day, well within Netlify's free plan.
+- **Checking it.** Logs for `refresh` are under Logs → Functions in Netlify. They say "up to date" or "rebuilt".
+- **When things fail.** If CPCB is down, the last stored hour keeps being served, and the page's top line shows its time. If Open-Meteo is down, scores are built without weather.
 - **What the confidence score is.** This dashboard's own screening score, not an official calibration audit; the page's methodology section explains every part.
 - **Data credits.** Air quality: Central Pollution Control Board. Weather: Open-Meteo.com (CC BY 4.0). Ease of Living: Ministry of Housing and Urban Affairs, 2020.

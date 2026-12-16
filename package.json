@@ -1,0 +1,8 @@
+{
+  "name": "can-india-breathe",
+  "private": true,
+  "description": "Live air quality across India: static dashboard plus Netlify functions.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}

@@ -1,6 +1,6 @@
-# Used by Netlify CLI and Git deploys (not by drag-and-drop, which ignores functions).
+# Netlify publishes only public/; the functions in netlify/functions run on Netlify's servers.
 [build]
-  publish = "."
+  publish = "public"
   functions = "netlify/functions"
 
 [functions]
